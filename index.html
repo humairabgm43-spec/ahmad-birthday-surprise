@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For Ahmad</title>
+<meta name="claude:search" content="A locked birthday surprise page with a countdown. When it opens, a button leads to the surprise.">
+<style>
+  html.locked, html.locked body { overflow: hidden; }
+  html.locked body > *:not(#lock) { visibility: hidden !important; }
+  #lock { position: fixed; inset: 0; z-index: 2147483647; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center;
+    background: #230d19; color: #ffe9f1; font-family: Georgia, serif; }
+  #lock [hidden] { display: none; }
+  #lock h2 { margin: 0; font-size: 2rem; color: inherit; }
+  #lock p { margin: 0; color: inherit; }
+  #lock-time { font-size: 2.6rem; font-variant-numeric: tabular-nums; }
+  #lock input, #lock button { font: inherit; font-size: 1rem; padding: 12px 18px; border-radius: 999px; border: 1px solid #f3a6c2; }
+  #lock input { background: #fff; color: #230d19; text-align: center; }
+  #lock button { background: #f3a6c2; color: #230d19; cursor: pointer; }
+  #lock-form { display: flex; flex-direction: column; gap: 12px; }
+  body { margin: 0; background: #230d19; color: #ffe9f1; font-family: Georgia, serif; }
+  #gift { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center; padding: 24px; }
+  #gift a { background: #f3a6c2; color: #230d19; padding: 14px 24px; border-radius: 999px; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <h2>Not yet, Frogie</h2>
+  <div id="lock-timer">
+    <p>Your surprise opens in</p>
+    <p id="lock-time" role="timer"></p>
+  </div>
+  <form id="lock-form">
+    <label for="lock-pass">Hint: what is Lollipop’s favourite animal?</label>
+    <input id="lock-pass" type="password" autocomplete="off">
+    <button type="submit">Open my surprise</button>
+    <p id="lock-error" role="alert"></p>
+  </form>
+</div>
+
+<main id="gift">
+  <h1>Happy birthday, Ahmad</h1>
+  <a href="https://agent-6b2b464f3d2581b5--velvety-pastelito-80f593.netlify.app/" target="_blank" rel="noopener">Open your surprise</a>
+</main>
+
+<script>
+(function () {
+  // Choose: "timer", "password", or "both" (timer, with password to open early)
+  var MODE = "timer";
+  // 23 Dec 2026, 10:00 pm UAE = 24 Dec, 12:00 am Bangladesh
+  var OPENS = Date.parse("2026-12-23T18:00:00Z");
+
+  var root = document.documentElement;
+  var box = document.getElementById("lock");
+  var tick;
+  function unlock() { clearInterval(tick); root.classList.remove("locked"); box.remove(); }
+
+  if (MODE !== "password" && Date.now() >= OPENS) return unlock();
+  root.classList.add("locked");
+
+  document.getElementById("lock-timer").hidden = MODE === "password";
+  document.getElementById("lock-form").hidden = MODE === "timer";
+
+  document.getElementById("lock-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var guess = document.getElementById("lock-pass").value.trim().toLowerCase();
+    if (guess === "cats" || guess === "cat") unlock();
+    else document.getElementById("lock-error").textContent = "Not quite. Try again.";
+  });
+
+  function update() {
+    var s = Math.ceil((OPENS - Date.now()) / 1000);
+    if (s <= 0) return unlock();
+    var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+    document.getElementById("lock-time").textContent = h + "h " + m + "m " + (s % 60) + "s";
+  }
+  if (MODE !== "password") { update(); tick = setInterval(update, 1000); }
+})();
+</script>
+</body>
+</html>
